@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kainų istorija · Nord Pool LT</title>
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzFjMmQ0YSIvPjxwYXRoIGQ9Ik0xOC4yIDUuNSA4LjUgMTcuNWg2LjhsLTEuNSA5IDkuNy0xMmgtNi44bDEuNS05eiIgZmlsbD0iIzdkZDNmYyIvPjwvc3ZnPg==" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nord Pool LT" />
+  <meta name="application-name" content="Nord Pool LT" />
+  <meta name="theme-color" content="#1c2d4a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --pill-bg: #e9edf3;
+      --pill-active: #ffffff;
+      --text: #16233b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --line: #1c2d4a;
+      --good: #10a37f;
+      --good-bg: rgba(16, 163, 127, 0.11);
+      --good-grad: rgba(16, 163, 127, 0.16);
+      --high: #d9534f;
+      --high-bg: rgba(217, 83, 79, 0.10);
+      --high-grad: rgba(217, 83, 79, 0.15);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --pill-bg: #162033;
+        --pill-active: #28354d;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --line: #7dd3fc;
+        --good: #2dd4bf;
+        --good-bg: rgba(45, 212, 191, 0.13);
+        --good-grad: rgba(45, 212, 191, 0.18);
+        --high: #f87171;
+        --high-bg: rgba(248, 113, 113, 0.13);
+        --high-grad: rgba(248, 113, 113, 0.18);
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 18px 14px 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 820px) {
+      body {
+        padding: 28px 24px 56px;
+      }
+
+      .main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .detail-list {
+        max-height: 620px;
+      }
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--pill-bg);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .mode-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 20px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 999px;
+      transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+
+    .mode-tab:hover {
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      background: var(--pill-active);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .range-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .range-segmented {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      flex: 1;
+      min-width: 260px;
+      background: var(--pill-bg);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .range-segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+      white-space: nowrap;
+    }
+
+    .range-segmented button.active {
+      background: var(--pill-active);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .date-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .date-picker-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .date-picker-trigger input[type="date"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      opacity: 0.88;
+      border-color: var(--line);
+    }
+
+    .icon-btn svg, .stepper-btn svg, .date-picker-trigger svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hero-interval {
+      margin-bottom: 14px;
+    }
+
+    .hero-time {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .hero-price-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.96rem;
+      color: var(--muted);
+    }
+
+    .hero-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--line);
+      flex-shrink: 0;
+    }
+
+    .hero-price-row strong {
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .chart-block {
+      margin-bottom: 18px;
+    }
+
+    .y-unit {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 18px;
+    }
+
+    .summary-row + .summary-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .summary-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .summary-val {
+      font-size: 1.06rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .summary-val span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .val-good { color: var(--good); }
+    .val-high { color: var(--high); }
+
+    .section-head {
+      margin: 24px 0 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-date {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .detail-card {
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .detail-header-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detail-header svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .detail-list {
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      font-size: 0.96rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-row:hover {
+      filter: brightness(0.97);
+    }
+
+    .detail-row.is-low {
+      background: var(--good-bg);
+    }
+
+    .detail-row.is-high {
+      background: var(--high-bg);
+    }
+
+    .time-range {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .time-range sup {
+      font-size: 0.68em;
+      font-weight: 600;
+      margin-left: 1px;
+    }
+
+    .row-price {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .row-price small {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .is-low .row-price { color: var(--good); }
+    .is-high .row-price { color: var(--high); }
+
+    .notice-box, .error {
+      background: var(--high-bg);
+      border: 1px solid var(--high);
+      color: var(--high);
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      display: none;
+      font-size: 0.9rem;
+    }
+
+    .empty-msg {
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .site-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .site-footer a {
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .site-footer a:hover {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body data-page="istorija">
+  <div class="app">
+    <nav class="mode-tabs" aria-label="Puslapio skiltys">
+      <a class="mode-tab" href="./index.html">Šiuo metu</a>
+      <a class="mode-tab active" href="./istorija.html" aria-current="page">Kainų istorija</a>
+    </nav>
+
+    <div class="range-bar">
+      <div class="range-segmented" role="tablist" aria-label="Istorijos laikotarpis">
+        <button id="rangeDay" type="button" class="active">Para</button>
+        <button id="rangeWeek" type="button">Savaitė</button>
+        <button id="rangeMonth" type="button">Mėnuo</button>
+        <button id="rangeYear" type="button">Metai</button>
+      </div>
+    </div>
+
+    <div class="date-row">
+      <div class="date-stepper">
+        <button id="prevPeriodBtn" type="button" class="stepper-btn" title="Ankstesnis laikotarpis" aria-label="Ankstesnis laikotarpis">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+        <label class="date-picker-trigger" title="Pasirinkti datą">
+          <span id="periodLabel">–</span>
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <input id="datePicker" type="date" />
+        </label>
+        <button id="nextPeriodBtn" type="button" class="stepper-btn" title="Kitas laikotarpis" aria-label="Kitas laikotarpis">
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6" /></svg>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <button id="refreshBtn" type="button" class="icon-btn" title="Atnaujinti duomenis" aria-label="Atnaujinti">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+        <button id="exportCsvBtn" type="button" class="icon-btn" title="Atsisiųsti CSV (.csv)">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+
+    <div class="main-grid">
+      <div class="left-col">
+        <div class="hero-interval">
+          <div class="hero-time" id="heroTime">–</div>
+          <div class="hero-price-row">
+            <span class="hero-dot"></span>
+            <span>Biržos kaina su PVM: <strong id="heroPrice">–</strong> ct/kWh</span>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <div class="y-unit">ct/kWh</div>
+          <div class="svg-wrap" id="chartWrap">
+            <svg id="priceChart" viewBox="0 0 760 270" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="chart-caption">
+            <span id="chartCaptionLeft">„Nord Pool“ biržos kaina su PVM Lietuvos laiku</span>
+            <span id="statusText">Įkeliama...</span>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-row">
+            <div>
+              <div class="summary-title">Mažiausia kaina</div>
+              <div class="summary-sub" id="minTime">–</div>
+            </div>
+            <div class="summary-val val-good" id="minPrice">– <span>ct/kWh</span></div>
+          </div>
+          <div class="summary-row">
+            <div>
+              <div class="summary-title">Didžiausia kaina</div>
+              <div class="summary-sub" id="maxTime">–</div>
+            </div>
+            <div class="summary-val val-high" id="maxPrice">– <span>ct/kWh</span></div>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-row">
+            <div class="summary-title" id="avgLabel">Vidutinė paros kaina</div>
+            <div class="summary-val" id="avgPrice">– <span>ct/kWh</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="section-head" style="margin-top: 0;">
+          <h2 id="detailTitle">Paros detalizacija</h2>
+          <div class="section-date" id="detailDate">–</div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-header">
+            <span class="detail-header-item">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+              Laikas / Periodas
+            </span>
+            <span class="detail-header-item">
+              <svg viewBox="0 0 24 24">
+                <polyline points="3 17 9 11 13 15 21 7" />
+                <polyline points="14 7 21 7 21 14" />
+              </svg>
+              Kaina
+            </span>
+          </div>
+          <div class="detail-list" id="detailList"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>© <span id="footerYear"></span> piksis · Visos teisės saugomos</span>
+      <span>Duomenų šaltinis: <a href="https://dashboard.elering.ee/" target="_blank" rel="noopener noreferrer">Elering / Nord Pool</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const TZ = "Europe/Vilnius";
+    const VAT_MULT = 1.21;
+    const MIN_HISTORY_DATE = "2021-01-01";
+
+    let allItems = [];
+    let availableDays = [];
+    let selectedRange = "day";
+    let anchorDate = null;
+    let hoveredIndex = null;
+
+    function formatComma(num) {
+      return num.toFixed(2).replace(".", ",");
+    }
+
+    const DATE_FMT = new Intl.DateTimeFormat("en-CA", {
+      timeZone: TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    });
+
+    function getLtDateKey(unixSec) {
+      return DATE_FMT.format(new Date(unixSec * 1000));
+    }
+
+    function getTodayKey() {
+      return getLtDateKey(Math.floor(Date.now() / 1000));
+    }
+
+    const TIME_FMT = new Intl.DateTimeFormat("lt-LT", {
+      timeZone: TZ,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    });
+
+    function getLtParts(unixSec) {
+      const parts = TIME_FMT.formatToParts(new Date(unixSec * 1000));
+      const hh = parts.find((p) => p.type === "hour")?.value || "00";
+      const mm = parts.find((p) => p.type === "minute")?.value || "00";
+      return { hh, mm };
+    }
+
+    function addDaysToKey(dateKey, deltaDays) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays, 12, 0, 0));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function clampDateToHistoryRange(dateKey) {
+      const maxDate = getTodayKey();
+      if (!dateKey || dateKey < MIN_HISTORY_DATE) return MIN_HISTORY_DATE;
+      if (dateKey > maxDate) return maxDate;
+      return dateKey;
+    }
+
+    function shiftAnchor(delta) {
+      if (!anchorDate) return;
+      const [y, m, d] = anchorDate.split("-").map(Number);
+      let nextDate = anchorDate;
+      if (selectedRange === "day") {
+        nextDate = addDaysToKey(anchorDate, delta);
+      } else if (selectedRange === "week") {
+        nextDate = addDaysToKey(anchorDate, delta * 7);
+      } else if (selectedRange === "month") {
+        const dt = new Date(Date.UTC(y, m - 1 + delta, 1, 12, 0, 0));
+        nextDate = dt.toISOString().slice(0, 10);
+      } else if (selectedRange === "year") {
+        const dt = new Date(Date.UTC(y + delta, 0, 1, 12, 0, 0));
+        nextDate = dt.toISOString().slice(0, 10);
+      }
+      anchorDate = clampDateToHistoryRange(nextDate);
+      hoveredIndex = null;
+      refresh();
+    }
+
+    function getWeekBounds(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const dow = dt.getUTCDay();
+      const diffToMon = dow === 0 ? -6 : 1 - dow;
+      const startKey = addDaysToKey(dateKey, diffToMon);
+      const endKey = addDaysToKey(startKey, 6);
+      return { startKey, endKey };
+    }
+
+    function getMonthBounds(dateKey) {
+      const [y, m] = dateKey.split("-").map(Number);
+      const startKey = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-01`;
+      const lastDay = new Date(Date.UTC(y, m, 0, 12, 0, 0)).getUTCDate();
+      const endKey = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+      return { startKey, endKey };
+    }
+
+    function getYearBounds(dateKey) {
+      const [y] = dateKey.split("-").map(Number);
+      const ys = String(y).padStart(4, "0");
+      return { startKey: `${ys}-01-01`, endKey: `${ys}-12-31` };
+    }
+
+    function formatDateWithWeekday(dateKey) {
+      if (!dateKey) return "–";
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const noonUtc = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const shortWd = new Intl.DateTimeFormat("lt-LT", {
+        timeZone: TZ,
+        weekday: "short"
+      }).format(noonUtc).replace(".", "");
+      const capWd = shortWd.charAt(0).toUpperCase() + shortWd.slice(1);
+      return `${dateKey}, ${capWd}`;
+    }
+
+    function formatIntervalColon(unixSec, dur = 900) {
+      const a = getLtParts(unixSec);
+      const b = getLtParts(unixSec + dur);
+      return `${a.hh}:${a.mm} - ${b.hh}:${b.mm}`;
+    }
+
+    function formatIntervalSupHtml(unixSec, dur = 900) {
+      const a = getLtParts(unixSec);
+      const b = getLtParts(unixSec + dur);
+      return `${a.hh}<sup>${a.mm}</sup>-${b.hh}<sup>${b.mm}</sup>`;
+    }
+
+    function calcCtKwhWithVat(eurMwh) {
+      return (eurMwh / 10) * VAT_MULT;
+    }
+
+    // ---- Duomenų kėlimas -------------------------------------------------
+    // prices.json  – vakar/šiandien/rytoj (atnaujinama dažnai)
+    // data/history/YYYY.json – visa istorija pagal metus (kraunama pagal poreikį)
+    const yearRaw = new Map();    // metai -> Map(timestamp -> EUR/MWh)
+    const yearItems = new Map();  // metai -> [{timestamp, ctKwh, dayKey}]
+    let recentRaw = new Map();
+    let recentLoaded = false;
+    let dataVersion = 0;
+    let allItemsKey = "";
+    let refreshToken = 0;
+    let loadProblems = [];
+
+    async function fetchJson(url, force) {
+      const res = await fetch(force ? `${url}?t=${Date.now()}` : url, {
+        cache: force ? "no-store" : "default"
+      });
+      if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function loadRecent(force) {
+      if (recentLoaded && !force) return;
+      try {
+        const json = await fetchJson("./prices.json", true);
+        const map = new Map();
+        for (const item of json?.data?.lt || []) {
+          if (!item || item.price === null || item.price === undefined || item.price === "") continue;
+          const ts = Number(item.timestamp);
+          const price = Number(item.price);
+          if (Number.isFinite(ts) && Number.isFinite(price)) map.set(ts, price);
+        }
+        recentRaw = map;
+        recentLoaded = true;
+        dataVersion++;
+      } catch (err) {
+        loadProblems.push(err.message);
+      }
+    }
+
+    async function loadYear(year, force) {
+      if (yearRaw.has(year) && !force) return;
+      try {
+        const json = await fetchJson(`./data/history/${year}.json`, force);
+        const map = new Map();
+        for (const row of json?.data || []) {
+          const ts = Number(row[0]);
+          const price = Number(row[1]);
+          if (Number.isFinite(ts) && Number.isFinite(price)) map.set(ts, price);
+        }
+        yearRaw.set(year, map);
+        yearItems.delete(year);
+        dataVersion++;
+      } catch (err) {
+        yearRaw.set(year, new Map());
+        yearItems.delete(year);
+        loadProblems.push(err.message);
+      }
+    }
+
+    function neededYears() {
+      if (!anchorDate) return [];
+      const years = new Set();
+      const y = Number(anchorDate.slice(0, 4));
+      years.add(y);
+      if (selectedRange === "week") {
+        const { startKey, endKey } = getWeekBounds(anchorDate);
+        years.add(Number(startKey.slice(0, 4)));
+        years.add(Number(endKey.slice(0, 4)));
+      }
+      return Array.from(years).filter((yy) => yy >= Number(MIN_HISTORY_DATE.slice(0, 4))).sort();
+    }
+
+    function rebuildAllItems(years, todayKey) {
+      const key = `${years.join(",")}|${dataVersion}|${todayKey}`;
+      if (key === allItemsKey) return;
+      const merged = new Map();
+      years.forEach((y) => {
+        const raw = yearRaw.get(y);
+        if (raw) raw.forEach((price, ts) => merged.set(ts, price));
+      });
+      // šviežiausi duomenys iš prices.json viršija metų failą
+      recentRaw.forEach((price, ts) => {
+        if (years.includes(Number(getLtDateKey(ts).slice(0, 4)))) merged.set(ts, price);
+      });
+      const out = [];
+      merged.forEach((price, ts) => {
+        const dayKey = getLtDateKey(ts);
+        if (dayKey >= MIN_HISTORY_DATE && dayKey <= todayKey) {
+          out.push({ timestamp: ts, ctKwh: calcCtKwhWithVat(price), dayKey });
+        }
+      });
+      out.sort((a, b) => a.timestamp - b.timestamp);
+      allItems = out;
+      allItemsKey = key;
+      bucketsKey = "";
+    }
+
+    async function refresh(force = false) {
+      const token = ++refreshToken;
+      const errorBox = document.getElementById("errorBox");
+      const statusText = document.getElementById("statusText");
+      const todayKey = getTodayKey();
+
+      if (!anchorDate) anchorDate = todayKey;
+      anchorDate = clampDateToHistoryRange(anchorDate);
+      hoveredIndex = null;
+      loadProblems = [];
+      statusText.textContent = force ? "Atnaujinama..." : "Įkeliama...";
+
+      if (force) {
+        yearRaw.clear();
+        yearItems.clear();
+        recentLoaded = false;
+      }
+
+      const years = neededYears();
+      await Promise.all([loadRecent(force), ...years.map((y) => loadYear(y, force))]);
+      if (token !== refreshToken) return; // atėjo naujesnė užklausa
+
+      rebuildAllItems(years, todayKey);
+
+      if (!allItems.length && loadProblems.length) {
+        errorBox.style.display = "block";
+        errorBox.innerHTML = `<strong>Nepavyko užkrauti istorijos:</strong> ${loadProblems.join("; ")}`;
+        statusText.textContent = "Klaida";
+      } else {
+        errorBox.style.display = "none";
+        const nowParts = getLtParts(Math.floor(Date.now() / 1000));
+        statusText.textContent = `Atnaujinta ${nowParts.hh}:${nowParts.mm}`;
+      }
+      render();
+    }
+
+    function loadHistory() {
+      return refresh(true);
+    }
+
+    let bucketsKey = "";
+    let bucketsMemo = null;
+
+    function buildBucketsForCurrentView() {
+      const key = `${selectedRange}|${anchorDate}|${allItemsKey}`;
+      if (bucketsMemo && bucketsKey === key) return bucketsMemo;
+      bucketsMemo = computeBuckets();
+      bucketsKey = key;
+      return bucketsMemo;
+    }
+
+    function computeBuckets() {
+      if (!anchorDate || !allItems.length) return { buckets: [], periodText: "–", subText: "–", isStep: false };
+
+      if (selectedRange === "day") {
+        const dayRows = allItems.filter((it) => it.dayKey === anchorDate);
+        // intervalo ilgis: iki 2025-10-01 kainos valandinės, vėliau – 15 min
+        let lastDur = 900;
+        const durs = dayRows.map((it, i) => {
+          const next = dayRows[i + 1];
+          if (next) lastDur = next.timestamp - it.timestamp;
+          return lastDur;
+        });
+        const buckets = dayRows.map((it, i) => {
+          const parts = getLtParts(it.timestamp);
+          return {
+            labelPlain: formatIntervalColon(it.timestamp, durs[i]),
+            labelHtml: formatIntervalSupHtml(it.timestamp, durs[i]),
+            axisLabel: null,
+            tickKey: `${parts.hh}:${parts.mm}`,
+            ctKwh: it.ctKwh,
+            csvDate: it.dayKey
+          };
+        });
+        const stepLabel = durs.length && durs[0] >= 3600 ? "1 val. intervalai" : "15 min intervalai";
+        return {
+          buckets,
+          periodText: formatDateWithWeekday(anchorDate),
+          subText: `${anchorDate} · ${stepLabel}`,
+          isStep: true
+        };
+      }
+
+      if (selectedRange === "week") {
+        const { startKey, endKey } = getWeekBounds(anchorDate);
+        const byDay = new Map();
+        allItems.forEach((it) => {
+          if (it.dayKey >= startKey && it.dayKey <= endKey) {
+            if (!byDay.has(it.dayKey)) byDay.set(it.dayKey, []);
+            byDay.get(it.dayKey).push(it.ctKwh);
+          }
+        });
+        const buckets = [];
+        for (let i = 0; i < 7; i++) {
+          const dk = addDaysToKey(startKey, i);
+          const vals = byDay.get(dk);
+          if (vals && vals.length) {
+            const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+            buckets.push({
+              labelPlain: formatDateWithWeekday(dk),
+              labelHtml: formatDateWithWeekday(dk),
+              axisLabel: dk.slice(5),
+              ctKwh: avg,
+              csvDate: dk
+            });
+          }
+        }
+        return {
+          buckets,
+          periodText: `${startKey} – ${endKey}`,
+          subText: `Savaitės vidurkiai per parą (${startKey} – ${endKey})`,
+          isStep: false
+        };
+      }
+
+      if (selectedRange === "month") {
+        const { startKey, endKey } = getMonthBounds(anchorDate);
+        const [y, m] = anchorDate.split("-").map(Number);
+        const lastDay = new Date(Date.UTC(y, m, 0, 12, 0, 0)).getUTCDate();
+        const byDay = new Map();
+        allItems.forEach((it) => {
+          if (it.dayKey >= startKey && it.dayKey <= endKey) {
+            if (!byDay.has(it.dayKey)) byDay.set(it.dayKey, []);
+            byDay.get(it.dayKey).push(it.ctKwh);
+          }
+        });
+        const buckets = [];
+        for (let d = 1; d <= lastDay; d++) {
+          const dk = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const vals = byDay.get(dk);
+          if (vals && vals.length) {
+            const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+            buckets.push({
+              labelPlain: dk,
+              labelHtml: dk,
+              axisLabel: d % 5 === 1 || d === lastDay ? String(d).padStart(2, "0") : null,
+              ctKwh: avg,
+              csvDate: dk
+            });
+          }
+        }
+        const monthName = new Intl.DateTimeFormat("lt-LT", {
+          timeZone: TZ,
+          year: "numeric",
+          month: "long"
+        }).format(new Date(Date.UTC(y, m - 1, 15, 12, 0, 0)));
+        return {
+          buckets,
+          periodText: `${y}-${String(m).padStart(2, "0")} (${monthName})`,
+          subText: `Mėnesio paros vidurkiai (${startKey} – ${endKey})`,
+          isStep: false
+        };
+      }
+
+      const { startKey, endKey } = getYearBounds(anchorDate);
+      const [y] = anchorDate.split("-").map(Number);
+      const byMonth = new Map();
+      allItems.forEach((it) => {
+        if (it.dayKey >= startKey && it.dayKey <= endKey) {
+          const ym = it.dayKey.slice(0, 7);
+          if (!byMonth.has(ym)) byMonth.set(ym, []);
+          byMonth.get(ym).push(it.ctKwh);
+        }
+      });
+      const buckets = [];
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}`;
+        const vals = byMonth.get(ym);
+        if (vals && vals.length) {
+          const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+          const mLabel = new Intl.DateTimeFormat("lt-LT", {
+            timeZone: TZ,
+            month: "short"
+          }).format(new Date(Date.UTC(y, m - 1, 15, 12, 0, 0))).replace(".", "");
+          buckets.push({
+            labelPlain: ym,
+            labelHtml: ym,
+            axisLabel: mLabel,
+            ctKwh: avg,
+            csvDate: `${ym}-01`
+          });
+        }
+      }
+      return {
+        buckets,
+        periodText: `${y} m.`,
+        subText: `Metų mėnesių vidurkiai (${startKey} – ${endKey})`,
+        isStep: false
+      };
+    }
+
+    function renderChart(buckets, avgVal, activeIdx, isStep) {
+      const svg = document.getElementById("priceChart");
+      const W = 760;
+      const H = 270;
+      const padL = 34;
+      const padR = 8;
+      const padT = 14;
+      const padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const rawMax = Math.max(...buckets.map((b) => b.ctKwh), 10);
+      const rawMin = Math.min(...buckets.map((b) => b.ctKwh), 0);
+      const step = rawMax <= 25 ? 5 : rawMax <= 60 ? 10 : rawMax <= 120 ? 20 : 50;
+      const yTop = Math.ceil((rawMax * 1.08) / step) * step;
+      const yBottom = rawMin < 0 ? Math.floor((rawMin * 1.08) / step) * step : 0;
+      const ySpan = Math.max(step, yTop - yBottom);
+
+      const yToPx = (val) => padT + plotH - ((val - yBottom) / ySpan) * plotH;
+
+      let out = `
+        <defs>
+          <linearGradient id="gradLow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--good)" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="var(--good)" stop-opacity="0.03" />
+          </linearGradient>
+          <linearGradient id="gradHigh" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--high)" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="var(--high)" stop-opacity="0.03" />
+          </linearGradient>
+        </defs>
+      `;
+
+      for (let v = yBottom; v <= yTop + 0.001; v += step) {
+        const y = yToPx(v);
+        out += `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
+                stroke="var(--border)" stroke-width="1" />
+          <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end"
+                fill="var(--muted)" font-size="11" font-family="inherit">${Math.round(v)}</text>
+        `;
+      }
+
+      if (isStep) {
+        const xToPx = (i) => padL + (i / buckets.length) * plotW;
+        buckets.forEach((b, i) => {
+          const x1 = xToPx(i);
+          const x2 = xToPx(i + 1);
+          const w = Math.max(1, x2 - x1);
+          if (b.ctKwh <= avgVal * 0.85) {
+            out += `<rect x="${x1.toFixed(2)}" y="${padT}" width="${w.toFixed(2)}" height="${plotH}" fill="url(#gradLow)" />`;
+          } else if (b.ctKwh >= avgVal * 1.15) {
+            out += `<rect x="${x1.toFixed(2)}" y="${padT}" width="${w.toFixed(2)}" height="${plotH}" fill="url(#gradHigh)" />`;
+          }
+        });
+
+        buckets.forEach((b, i) => {
+          if (b.tickKey && b.tickKey.endsWith(":00")) {
+            const hh = Number(b.tickKey.slice(0, 2));
+            if (hh % 2 === 0) {
+              const x = xToPx(i);
+              out += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="inherit">${b.tickKey.slice(0, 2)}</text>`;
+            }
+          }
+        });
+
+        let d = "";
+        buckets.forEach((b, i) => {
+          const x1 = xToPx(i);
+          const x2 = xToPx(i + 1);
+          const y = yToPx(b.ctKwh);
+          d += i === 0 ? `M ${x1.toFixed(2)} ${y.toFixed(2)} L ${x2.toFixed(2)} ${y.toFixed(2)}`
+                       : ` L ${x1.toFixed(2)} ${y.toFixed(2)} L ${x2.toFixed(2)} ${y.toFixed(2)}`;
+        });
+        out += `<path d="${d}" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" />`;
+
+        if (activeIdx >= 0 && buckets[activeIdx]) {
+          const mx = (xToPx(activeIdx) + xToPx(activeIdx + 1)) / 2;
+          const my = yToPx(buckets[activeIdx].ctKwh);
+          out += `
+            <line x1="${mx.toFixed(2)}" y1="${padT - 6}" x2="${mx.toFixed(2)}" y2="${padT + plotH}" stroke="var(--line)" stroke-width="1.8" stroke-dasharray="3 3" />
+            <circle cx="${mx.toFixed(2)}" cy="${padT - 6}" r="3" fill="var(--line)" />
+            <circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r="5.5" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5" />
+          `;
+        }
+      } else {
+        const count = buckets.length;
+        const xToPx = (i) => padL + (i / count) * plotW;
+        const xCenter = (i) => xToPx(i) + (plotW / count) / 2;
+
+        buckets.forEach((b, i) => {
+          const x1 = xToPx(i);
+          const x2 = xToPx(i + 1);
+          const w = Math.max(1, x2 - x1);
+          if (b.ctKwh <= avgVal * 0.85) {
+            out += `<rect x="${x1.toFixed(2)}" y="${padT}" width="${w.toFixed(2)}" height="${plotH}" fill="url(#gradLow)" />`;
+          } else if (b.ctKwh >= avgVal * 1.15) {
+            out += `<rect x="${x1.toFixed(2)}" y="${padT}" width="${w.toFixed(2)}" height="${plotH}" fill="url(#gradHigh)" />`;
+          }
+        });
+
+        let pts = [];
+        buckets.forEach((b, i) => {
+          const xc = xCenter(i);
+          const y = yToPx(b.ctKwh);
+          pts.push(`${i === 0 ? "M" : "L"} ${xc.toFixed(2)} ${y.toFixed(2)}`);
+          if (b.axisLabel) {
+            out += `<text x="${xc.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="inherit">${b.axisLabel}</text>`;
+          }
+        });
+
+        if (pts.length) {
+          out += `<path d="${pts.join(" ")}" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />`;
+        }
+
+        if (activeIdx >= 0 && buckets[activeIdx]) {
+          const mx = xCenter(activeIdx);
+          const my = yToPx(buckets[activeIdx].ctKwh);
+          out += `
+            <line x1="${mx.toFixed(2)}" y1="${padT - 6}" x2="${mx.toFixed(2)}" y2="${padT + plotH}" stroke="var(--line)" stroke-width="1.8" stroke-dasharray="3 3" />
+            <circle cx="${mx.toFixed(2)}" cy="${padT - 6}" r="3" fill="var(--line)" />
+            <circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r="5.5" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5" />
+          `;
+        }
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function downloadCsv(buckets) {
+      if (!buckets.length) return;
+      const sep = ";";
+      const header = `"Periodas"${sep}"Kaina (ct/kWh+PVM)"`;
+      const lines = buckets.map((b) => `"${b.labelPlain}"${sep}${formatComma(b.ctKwh)}`);
+      const csvContent = "\uFEFF" + [header, ...lines].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `nordpool-lt-istorija-${selectedRange}-${anchorDate || "data"}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    let currentBucketsCache = [];
+
+    function isAtMinHistoryBoundary() {
+      if (!anchorDate) return false;
+      if (selectedRange === "year") {
+        return Number(anchorDate.slice(0, 4)) <= Number(MIN_HISTORY_DATE.slice(0, 4));
+      }
+      if (selectedRange === "month") {
+        return anchorDate.slice(0, 7) <= MIN_HISTORY_DATE.slice(0, 7);
+      }
+      if (selectedRange === "week") {
+        return getWeekBounds(anchorDate).startKey <= MIN_HISTORY_DATE;
+      }
+      return anchorDate <= MIN_HISTORY_DATE;
+    }
+
+    function isAtMaxHistoryBoundary() {
+      if (!anchorDate) return false;
+      const maxDate = getTodayKey();
+      if (selectedRange === "year") {
+        return Number(anchorDate.slice(0, 4)) >= Number(maxDate.slice(0, 4));
+      }
+      if (selectedRange === "month") {
+        return anchorDate.slice(0, 7) >= maxDate.slice(0, 7);
+      }
+      if (selectedRange === "week") {
+        return getWeekBounds(anchorDate).endKey >= maxDate;
+      }
+      return anchorDate >= maxDate;
+    }
+
+    function render() {
+      if (anchorDate) {
+        anchorDate = clampDateToHistoryRange(anchorDate);
+      }
+      document.getElementById("rangeDay").classList.toggle("active", selectedRange === "day");
+      document.getElementById("rangeWeek").classList.toggle("active", selectedRange === "week");
+      document.getElementById("rangeMonth").classList.toggle("active", selectedRange === "month");
+      document.getElementById("rangeYear").classList.toggle("active", selectedRange === "year");
+      const dp = document.getElementById("datePicker");
+      dp.min = MIN_HISTORY_DATE;
+      dp.max = getTodayKey();
+      dp.value = anchorDate || "";
+      document.getElementById("prevPeriodBtn").disabled = isAtMinHistoryBoundary();
+      document.getElementById("nextPeriodBtn").disabled = isAtMaxHistoryBoundary();
+
+      const { buckets, periodText, subText, isStep } = buildBucketsForCurrentView();
+      currentBucketsCache = buckets;
+
+      document.getElementById("periodLabel").textContent = periodText;
+      document.getElementById("detailDate").textContent = subText;
+      document.getElementById("chartCaptionLeft").textContent =
+        selectedRange === "day"
+          ? "„Nord Pool“ biržos kaina su PVM Lietuvos laiku"
+          : "„Nord Pool“ biržos kainų vidurkiai su PVM Lietuvos laiku";
+
+      const titleMap = {
+        day: "Paros detalizacija",
+        week: "Savaitės detalizacija",
+        month: "Mėnesio detalizacija",
+        year: "Metų detalizacija"
+      };
+      const avgMap = {
+        day: "Vidutinė paros kaina",
+        week: "Vidutinė savaitės kaina",
+        month: "Vidutinė mėnesio kaina",
+        year: "Vidutinė metų kaina"
+      };
+      document.getElementById("detailTitle").textContent = titleMap[selectedRange];
+      document.getElementById("avgLabel").textContent = avgMap[selectedRange];
+
+      const detailList = document.getElementById("detailList");
+      if (!buckets.length) {
+        document.getElementById("heroTime").textContent = "–";
+        document.getElementById("heroPrice").textContent = "–";
+        document.getElementById("minPrice").innerHTML = "– <span>ct/kWh</span>";
+        document.getElementById("minTime").textContent = "–";
+        document.getElementById("maxPrice").innerHTML = "– <span>ct/kWh</span>";
+        document.getElementById("maxTime").textContent = "–";
+        document.getElementById("avgPrice").innerHTML = "– <span>ct/kWh</span>";
+        document.getElementById("priceChart").innerHTML = "";
+        detailList.innerHTML = `<div class="empty-msg">Šiam laikotarpiui (<code>${periodText}</code>) duomenų dar nėra.</div>`;
+        return;
+      }
+
+      const activeIdx = hoveredIndex !== null && buckets[hoveredIndex] ? hoveredIndex : 0;
+      const activeItem = buckets[activeIdx];
+      document.getElementById("heroTime").textContent = activeItem.labelPlain;
+      document.getElementById("heroPrice").textContent = formatComma(activeItem.ctKwh);
+
+      const avgVal = buckets.reduce((acc, x) => acc + x.ctKwh, 0) / buckets.length;
+      const minObj = buckets.reduce((min, x) => (x.ctKwh < min.ctKwh ? x : min), buckets[0]);
+      const maxObj = buckets.reduce((max, x) => (x.ctKwh > max.ctKwh ? x : max), buckets[0]);
+
+      document.getElementById("minPrice").innerHTML = `${formatComma(minObj.ctKwh)} <span>ct/kWh</span>`;
+      document.getElementById("minTime").textContent = minObj.labelPlain;
+      document.getElementById("maxPrice").innerHTML = `${formatComma(maxObj.ctKwh)} <span>ct/kWh</span>`;
+      document.getElementById("maxTime").textContent = maxObj.labelPlain;
+      document.getElementById("avgPrice").innerHTML = `${formatComma(avgVal)} <span>ct/kWh</span>`;
+
+      renderChart(buckets, avgVal, activeIdx, isStep);
+
+      detailList.innerHTML = buckets
+        .map((x, idx) => {
+          let cls = "detail-row";
+          if (x.ctKwh <= avgVal * 0.85) cls += " is-low";
+          else if (x.ctKwh >= avgVal * 1.15) cls += " is-high";
+          return `
+            <div class="${cls}" data-idx="${idx}">
+              <span class="time-range">${x.labelHtml}</span>
+              <span class="row-price">${formatComma(x.ctKwh)}<small>ct/kWh</small></span>
+            </div>
+          `;
+        })
+        .join("");
+
+      detailList.querySelectorAll(".detail-row").forEach((el) => {
+        el.addEventListener("click", () => {
+          hoveredIndex = Number(el.dataset.idx);
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    const chartWrap = document.getElementById("chartWrap");
+    function handleChartPointer(clientX) {
+      if (!currentBucketsCache.length) return;
+      const rect = chartWrap.getBoundingClientRect();
+      const padL = (34 / 760) * rect.width;
+      const padR = (8 / 760) * rect.width;
+      const plotW = Math.max(1, rect.width - padL - padR);
+      const relX = Math.max(0, Math.min(plotW - 1, clientX - rect.left - padL));
+      const idx = Math.floor((relX / plotW) * currentBucketsCache.length);
+      if (idx >= 0 && idx < currentBucketsCache.length && idx !== hoveredIndex) {
+        hoveredIndex = idx;
+        render();
+      }
+    }
+
+    chartWrap.addEventListener("mousemove", (e) => handleChartPointer(e.clientX));
+    chartWrap.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+    }, { passive: true });
+    chartWrap.addEventListener("mouseleave", () => {
+      if (hoveredIndex !== null) {
+        hoveredIndex = null;
+        render();
+      }
+    });
+
+    document.getElementById("rangeDay").addEventListener("click", () => { selectedRange = "day"; hoveredIndex = null; refresh(); });
+    document.getElementById("rangeWeek").addEventListener("click", () => { selectedRange = "week"; hoveredIndex = null; refresh(); });
+    document.getElementById("rangeMonth").addEventListener("click", () => { selectedRange = "month"; hoveredIndex = null; refresh(); });
+    document.getElementById("rangeYear").addEventListener("click", () => { selectedRange = "year"; hoveredIndex = null; refresh(); });
+
+    document.getElementById("prevPeriodBtn").addEventListener("click", () => shiftAnchor(-1));
+    document.getElementById("nextPeriodBtn").addEventListener("click", () => shiftAnchor(1));
+    document.getElementById("datePicker").addEventListener("change", (e) => {
+      if (e.target.value) {
+        anchorDate = clampDateToHistoryRange(e.target.value);
+        e.target.value = anchorDate;
+        hoveredIndex = null;
+        refresh();
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadHistory);
+    document.getElementById("exportCsvBtn").addEventListener("click", () => downloadCsv(currentBucketsCache));
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    refresh(true);
+  </script>
+  <script>
+    (function syncActiveNavTab() {
+      const path = window.location.pathname || "";
+      const isHistory = path.endsWith("istorija.html") || document.body.dataset.page === "istorija";
+      document.querySelectorAll(".mode-tabs .mode-tab").forEach((a) => {
+        const href = a.getAttribute("href") || "";
+        const match = isHistory ? href.includes("istorija.html") : href.includes("index.html");
+        a.classList.toggle("active", match);
+        if (match) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+    })();
+  </script>
+</body>
+</html>

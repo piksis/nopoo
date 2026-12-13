@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Biržos kaina · Nord Pool LT</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231c2d4a%27/%3E%3Cpath d=%27M18.2 5.5 8.5 17.5h6.8l-1.5 9 9.7-12h-6.8l1.5-9z%27 fill=%27%237dd3fc%27/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --pill-bg: #e9edf3;
+      --pill-active: #ffffff;
+      --text: #16233b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --line: #1c2d4a;
+      --good: #10a37f;
+      --good-bg: rgba(16, 163, 127, 0.11);
+      --good-grad: rgba(16, 163, 127, 0.16);
+      --high: #d9534f;
+      --high-bg: rgba(217, 83, 79, 0.10);
+      --high-grad: rgba(217, 83, 79, 0.15);
+      --now-bg: rgba(28, 45, 74, 0.08);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --tooltip-bg: #16233b;
+      --tooltip-text: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --pill-bg: #162033;
+        --pill-active: #28354d;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --line: #7dd3fc;
+        --good: #2dd4bf;
+        --good-bg: rgba(45, 212, 191, 0.13);
+        --good-grad: rgba(45, 212, 191, 0.18);
+        --high: #f87171;
+        --high-bg: rgba(248, 113, 113, 0.13);
+        --high-grad: rgba(248, 113, 113, 0.18);
+        --now-bg: rgba(125, 211, 252, 0.14);
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+        --tooltip-bg: #020617;
+        --tooltip-text: #f8fafc;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 18px 14px 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 820px) {
+      body {
+        padding: 28px 24px 56px;
+      }
+
+      .main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .detail-list {
+        max-height: 620px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .segmented button {
+        padding: 7px 15px;
+        font-size: 0.86rem;
+      }
+
+      .summary-row {
+        padding: 14px 15px;
+      }
+
+      .detail-row {
+        padding: 11px 14px;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* Top bar: Šiandien / Rytoj pill + action icons */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--pill-bg);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 8px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+
+    .segmented button.active {
+      background: var(--pill-active);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      opacity: 0.88;
+      border-color: var(--line);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Active / selected interval header */
+    .hero-interval {
+      margin-bottom: 14px;
+    }
+
+    .hero-time {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .hero-price-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.96rem;
+      color: var(--muted);
+    }
+
+    .hero-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--line);
+      flex-shrink: 0;
+    }
+
+    .hero-price-row strong {
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* Interactive Step-Line Chart */
+    .chart-block {
+      margin-bottom: 18px;
+    }
+
+    .y-unit {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Summary Cards (Mažiausia, Didžiausia, Vidutinė paros kaina) */
+    .summary-card {
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 18px;
+    }
+
+    .summary-row + .summary-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .summary-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .summary-val {
+      font-size: 1.06rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .summary-val span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .val-good { color: var(--good); }
+    .val-high { color: var(--high); }
+
+    /* Paros detalizacija */
+    .section-head {
+      margin: 24px 0 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-date {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .detail-card {
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .detail-header-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detail-header svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .detail-list {
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      font-size: 0.96rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-row:hover {
+      filter: brightness(0.97);
+    }
+
+    .detail-row.is-low {
+      background: var(--good-bg);
+    }
+
+    .detail-row.is-high {
+      background: var(--high-bg);
+    }
+
+    .detail-row.is-now {
+      outline: 2px solid var(--line);
+      outline-offset: -2px;
+      font-weight: 700;
+    }
+
+    .time-range {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .time-range sup {
+      font-size: 0.68em;
+      font-weight: 600;
+      margin-left: 1px;
+    }
+
+    .now-pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--line);
+      color: var(--surface);
+      vertical-align: middle;
+    }
+
+    .row-price {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .row-price small {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .is-low .row-price { color: var(--good); }
+    .is-high .row-price { color: var(--high); }
+
+    .error {
+      background: var(--high-bg);
+      border: 1px solid var(--high);
+      color: var(--high);
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      display: none;
+      font-size: 0.9rem;
+    }
+
+    .empty-msg {
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .site-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .site-footer a {
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .site-footer a:hover {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="segmented" role="tablist">
+        <button id="btnToday" type="button" class="active">Šiandien</button>
+        <button id="btnTomorrow" type="button">Rytoj</button>
+      </div>
+      <div class="top-actions">
+        <button id="refreshBtn" type="button" class="icon-btn" title="Atnaujinti duomenis" aria-label="Atnaujinti">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+        <button id="exportExcelBtn" type="button" class="icon-btn" title="Atsisiųsti CSV (.csv)">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+
+    <div class="main-grid">
+      <div class="left-col">
+        <div class="hero-interval">
+          <div class="hero-time" id="heroTime">–</div>
+          <div class="hero-price-row">
+            <span class="hero-dot"></span>
+            <span>Biržos kaina su PVM: <strong id="heroPrice">–</strong> ct/kWh</span>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <div class="y-unit">ct/kWh</div>
+          <div class="svg-wrap" id="chartWrap">
+            <svg id="priceChart" viewBox="0 0 760 270" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="chart-caption">
+            <span>„Nord Pool“ biržos kaina + PVM Lietuvos laiku · 15 min</span>
+            <span id="statusText">Įkeliama...</span>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-row">
+            <div>
+              <div class="summary-title">Mažiausia kaina</div>
+              <div class="summary-sub" id="minTime">–</div>
+            </div>
+            <div class="summary-val val-good" id="minPrice">– <span>ct/kWh</span></div>
+          </div>
+          <div class="summary-row">
+            <div>
+              <div class="summary-title">Didžiausia kaina</div>
+              <div class="summary-sub" id="maxTime">–</div>
+            </div>
+            <div class="summary-val val-high" id="maxPrice">– <span>ct/kWh</span></div>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-row">
+            <div class="summary-title">Vidutinė paros kaina</div>
+            <div class="summary-val" id="avgPrice">– <span>ct/kWh</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="section-head" style="margin-top: 0;">
+          <h2>Paros detalizacija</h2>
+          <div class="section-date" id="detailDate">–</div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-header">
+            <span class="detail-header-item">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+              Laikas
+            </span>
+            <span class="detail-header-item">
+              <svg viewBox="0 0 24 24">
+                <polyline points="3 17 9 11 13 15 21 7" />
+                <polyline points="14 7 21 7 21 14" />
+              </svg>
+              Kaina
+            </span>
+          </div>
+          <div class="detail-list" id="detailList"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>© <span id="footerYear"></span> piksis · Visos teisės saugomos</span>
+      <span>Duomenų šaltinis: <a href="https://dashboard.elering.ee/" target="_blank" rel="noopener noreferrer">Elering / Nord Pool</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const TZ = "Europe/Vilnius";
+    const VAT_MULT = 1.21;
+    let rawItems = [];
+    let selectedDay = "today"; // "today" | "tomorrow"
+    let hoveredIndex = null;
+
+    function formatComma(num) {
+      return num.toFixed(2).replace(".", ",");
+    }
+
+    function getLtDateKey(unixSec) {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date(unixSec * 1000));
+    }
+
+    function getLtParts(unixSec) {
+      const parts = new Intl.DateTimeFormat("lt-LT", {
+        timeZone: TZ,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(new Date(unixSec * 1000));
+      const hh = parts.find((p) => p.type === "hour")?.value || "00";
+      const mm = parts.find((p) => p.type === "minute")?.value || "00";
+      return { hh, mm };
+    }
+
+    function formatIntervalColon(unixSec) {
+      const a = getLtParts(unixSec);
+      const b = getLtParts(unixSec + 900);
+      return `${a.hh}:${a.mm} - ${b.hh}:${b.mm}`;
+    }
+
+    function formatIntervalSupHtml(unixSec) {
+      const a = getLtParts(unixSec);
+      const b = getLtParts(unixSec + 900);
+      return `${a.hh}<sup>${a.mm}</sup>-${b.hh}<sup>${b.mm}</sup>`;
+    }
+
+    function formatDateHeading(dateKey) {
+      if (!dateKey) return "–";
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const noonUtc = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const weekday = new Intl.DateTimeFormat("lt-LT", {
+        timeZone: TZ,
+        weekday: "long"
+      }).format(noonUtc);
+      const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+      return `${dateKey}, ${capWeekday}`;
+    }
+
+    function getTodayTomorrowKeys() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const todayKey = getLtDateKey(nowSec);
+      const [y, m, d] = todayKey.split("-").map(Number);
+      const tomorrowKey = getLtDateKey(Math.floor(Date.UTC(y, m - 1, d + 1, 12, 0, 0) / 1000));
+      return { todayKey, tomorrowKey };
+    }
+
+    function calcCtKwhWithVat(eurMwh) {
+      return (eurMwh / 10) * VAT_MULT;
+    }
+
+    async function loadPrices() {
+      const errorBox = document.getElementById("errorBox");
+      const statusText = document.getElementById("statusText");
+      errorBox.style.display = "none";
+      statusText.textContent = "Atnaujinama...";
+
+      try {
+        const res = await fetch(`./prices.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const ltData = json?.data?.lt;
+        if (!Array.isArray(ltData)) {
+          throw new Error("Nerasta data.lt duomenų.");
+        }
+
+        const { todayKey, tomorrowKey } = getTodayTomorrowKeys();
+
+        rawItems = ltData
+          .filter((item) => {
+            const k = getLtDateKey(Number(item.timestamp));
+            return k === todayKey || k === tomorrowKey;
+          })
+          .sort((a, b) => Number(a.timestamp) - Number(b.timestamp))
+          .map((item) => {
+            const ts = Number(item.timestamp);
+            return {
+              timestamp: ts,
+              ctKwh: calcCtKwhWithVat(Number(item.price)),
+              dayKey: getLtDateKey(ts)
+            };
+          });
+
+        const nowParts = getLtParts(Math.floor(Date.now() / 1000));
+        statusText.textContent = `Atnaujinta ${nowParts.hh}:${nowParts.mm}`;
+        hoveredIndex = null;
+        render();
+      } catch (err) {
+        statusText.textContent = "Klaida";
+        errorBox.style.display = "block";
+        errorBox.innerHTML = `<strong>Nepavyko užkrauti kainų:</strong> ${err.message}`;
+      }
+    }
+
+    function getFilteredRows() {
+      const { todayKey, tomorrowKey } = getTodayTomorrowKeys();
+      const targetKey = selectedDay === "tomorrow" ? tomorrowKey : todayKey;
+      return rawItems.filter((it) => it.dayKey === targetKey);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatCsvDateTime(unixSec) {
+      const dateStr = getLtDateKey(unixSec);
+      const intervalStr = formatIntervalColon(unixSec);
+      return `${dateStr} ${intervalStr}`;
+    }
+
+    function downloadCsv() {
+      const rows = getFilteredRows();
+      if (!rows.length) return;
+
+      const sep = ";";
+      const header = `"Data, Laikas"${sep}"Kaina (ct/kWh+PVM)"`;
+      const csvRows = rows.map((x) => {
+        const dt = formatCsvDateTime(x.timestamp);
+        const priceStr = formatComma(x.ctKwh);
+        return `"${dt}"${sep}${priceStr}`;
+      });
+
+      const csvContent = "﻿" + [header, ...csvRows].join("\r\n");
+      const blob = new Blob([csvContent], {
+        type: "text/csv;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const dateTag = rows[0]?.dayKey || selectedDay;
+      a.download = `nordpool-lt-${dateTag}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function updateHero(rows, defaultIdx) {
+      const idx = hoveredIndex !== null && rows[hoveredIndex] ? hoveredIndex : defaultIdx;
+      const activeItem = rows[idx];
+      if (activeItem) {
+        document.getElementById("heroTime").textContent = formatIntervalColon(activeItem.timestamp);
+        document.getElementById("heroPrice").textContent = formatComma(activeItem.ctKwh);
+      } else {
+        document.getElementById("heroTime").textContent = "–";
+        document.getElementById("heroPrice").textContent = "–";
+      }
+    }
+
+    function renderChart(rows, avgVal, activeIdx) {
+      const svg = document.getElementById("priceChart");
+      const W = 760;
+      const H = 270;
+      const padL = 34;
+      const padR = 8;
+      const padT = 14;
+      const padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const rawMax = Math.max(...rows.map((r) => r.ctKwh), 10);
+      const rawMin = Math.min(...rows.map((r) => r.ctKwh), 0);
+      const step = rawMax <= 25 ? 5 : rawMax <= 60 ? 10 : rawMax <= 120 ? 20 : 50;
+      const yTop = Math.ceil((rawMax * 1.08) / step) * step;
+      const yBottom = rawMin < 0 ? Math.floor((rawMin * 1.08) / step) * step : 0;
+      const ySpan = Math.max(step, yTop - yBottom);
+
+      const yToPx = (val) => padT + plotH - ((val - yBottom) / ySpan) * plotH;
+      const xToPx = (i) => padL + (i / rows.length) * plotW;
+
+      let out = `
+        <defs>
+          <linearGradient id="gradLow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--good)" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="var(--good)" stop-opacity="0.03" />
+          </linearGradient>
+          <linearGradient id="gradHigh" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--high)" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="var(--high)" stop-opacity="0.03" />
+          </linearGradient>
+        </defs>
+      `;
+
+      // Horizontal grid lines + Y-axis labels
+      for (let v = yBottom; v <= yTop + 0.001; v += step) {
+        const y = yToPx(v);
+        out += `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
+                stroke="var(--border)" stroke-width="1" />
+          <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end"
+                fill="var(--muted)" font-size="11" font-family="inherit">${Math.round(v)}</text>
+        `;
+      }
+
+      // Shaded vertical bands for low (green) and high (red) intervals
+      rows.forEach((r, i) => {
+        const x1 = xToPx(i);
+        const x2 = xToPx(i + 1);
+        const w = Math.max(1, x2 - x1);
+        if (r.ctKwh <= avgVal * 0.85) {
+          out += `<rect x="${x1.toFixed(2)}" y="${padT}" width="${w.toFixed(2)}" height="${plotH}" fill="url(#gradLow)" />`;
+        } else if (r.ctKwh >= avgVal * 1.15) {
+          out += `<rect x="${x1.toFixed(2)}" y="${padT}" width="${w.toFixed(2)}" height="${plotH}" fill="url(#gradHigh)" />`;
+        }
+      });
+
+      // X-axis hour ticks (00, 02, 04 ... 22)
+      rows.forEach((r, i) => {
+        const { hh, mm } = getLtParts(r.timestamp);
+        if (mm === "00" && Number(hh) % 2 === 0) {
+          const x = xToPx(i);
+          out += `
+            <text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle"
+                  fill="var(--muted)" font-size="11" font-family="inherit">${hh}</text>
+          `;
+        }
+      });
+
+      // Step-line path
+      let d = "";
+      rows.forEach((r, i) => {
+        const x1 = xToPx(i);
+        const x2 = xToPx(i + 1);
+        const y = yToPx(r.ctKwh);
+        if (i === 0) {
+          d += `M ${x1.toFixed(2)} ${y.toFixed(2)} L ${x2.toFixed(2)} ${y.toFixed(2)}`;
+        } else {
+          d += ` L ${x1.toFixed(2)} ${y.toFixed(2)} L ${x2.toFixed(2)} ${y.toFixed(2)}`;
+        }
+      });
+
+      out += `<path d="${d}" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" />`;
+
+      // Active / hovered vertical dotted marker + circle
+      if (activeIdx >= 0 && rows[activeIdx]) {
+        const mx = (xToPx(activeIdx) + xToPx(activeIdx + 1)) / 2;
+        const my = yToPx(rows[activeIdx].ctKwh);
+        out += `
+          <line x1="${mx.toFixed(2)}" y1="${padT - 6}" x2="${mx.toFixed(2)}" y2="${padT + plotH}"
+                stroke="var(--line)" stroke-width="1.8" stroke-dasharray="3 3" />
+          <circle cx="${mx.toFixed(2)}" cy="${padT - 6}" r="3" fill="var(--line)" />
+          <circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r="5.5"
+                  fill="var(--surface)" stroke="var(--line)" stroke-width="2.5" />
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function render() {
+      const { todayKey, tomorrowKey } = getTodayTomorrowKeys();
+      const isTomorrow = selectedDay === "tomorrow";
+      const activeDateKey = isTomorrow ? tomorrowKey : todayKey;
+
+      document.getElementById("btnToday").classList.toggle("active", !isTomorrow);
+      document.getElementById("btnTomorrow").classList.toggle("active", isTomorrow);
+      document.getElementById("detailDate").textContent = formatDateHeading(activeDateKey);
+
+      const rows = getFilteredRows();
+      const detailList = document.getElementById("detailList");
+
+      if (!rows.length) {
+        document.getElementById("heroTime").textContent = "–";
+        document.getElementById("heroPrice").textContent = "–";
+        document.getElementById("minPrice").innerHTML = "– <span>ct/kWh</span>";
+        document.getElementById("minTime").textContent = "–";
+        document.getElementById("maxPrice").innerHTML = "– <span>ct/kWh</span>";
+        document.getElementById("maxTime").textContent = "–";
+        document.getElementById("avgPrice").innerHTML = "– <span>ct/kWh</span>";
+        document.getElementById("priceChart").innerHTML = "";
+        detailList.innerHTML = `<div class="empty-msg">${
+          isTomorrow
+            ? "Rytojaus „Nord Pool“ kainos dar nepaskelbtos (dažniausiai atsiranda apie 14:00)."
+            : "Duomenų šiai parai dar nėra."
+        }</div>`;
+        return;
+      }
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const currentIdx = rows.findIndex(
+        (it) => nowSec >= it.timestamp && nowSec < it.timestamp + 900
+      );
+      const defaultIdx = currentIdx >= 0 ? currentIdx : 0;
+      const activeIdx = hoveredIndex !== null && rows[hoveredIndex] ? hoveredIndex : defaultIdx;
+
+      updateHero(rows, defaultIdx);
+
+      const avgVal = rows.reduce((acc, x) => acc + x.ctKwh, 0) / rows.length;
+      const minObj = rows.reduce((min, x) => (x.ctKwh < min.ctKwh ? x : min), rows[0]);
+      const maxObj = rows.reduce((max, x) => (x.ctKwh > max.ctKwh ? x : max), rows[0]);
+
+      document.getElementById("minPrice").innerHTML = `${formatComma(minObj.ctKwh)} <span>ct/kWh</span>`;
+      document.getElementById("minTime").textContent = formatIntervalColon(minObj.timestamp);
+
+      document.getElementById("maxPrice").innerHTML = `${formatComma(maxObj.ctKwh)} <span>ct/kWh</span>`;
+      document.getElementById("maxTime").textContent = formatIntervalColon(maxObj.timestamp);
+
+      document.getElementById("avgPrice").innerHTML = `${formatComma(avgVal)} <span>ct/kWh</span>`;
+
+      renderChart(rows, avgVal, activeIdx);
+
+      detailList.innerHTML = rows
+        .map((x, idx) => {
+          const isNow = idx === currentIdx;
+          let cls = "detail-row";
+          if (x.ctKwh <= avgVal * 0.85) cls += " is-low";
+          else if (x.ctKwh >= avgVal * 1.15) cls += " is-high";
+          if (isNow) cls += " is-now";
+
+          return `
+            <div class="${cls}" data-idx="${idx}">
+              <span class="time-range">${formatIntervalSupHtml(x.timestamp)}${
+            isNow ? '<span class="now-pill">DABAR</span>' : ""
+          }</span>
+              <span class="row-price">${formatComma(x.ctKwh)}<small>ct/kWh</small></span>
+            </div>
+          `;
+        })
+        .join("");
+
+      detailList.querySelectorAll(".detail-row").forEach((el) => {
+        el.addEventListener("click", () => {
+          hoveredIndex = Number(el.dataset.idx);
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // Pointer scrubbing on the step-line chart
+    const chartWrap = document.getElementById("chartWrap");
+    function handleChartPointer(clientX) {
+      const rows = getFilteredRows();
+      if (!rows.length) return;
+      const rect = chartWrap.getBoundingClientRect();
+      const padL = (34 / 760) * rect.width;
+      const padR = (8 / 760) * rect.width;
+      const relX = Math.max(0, Math.min(rect.width - padL - padR - 1, clientX - rect.left - padL));
+      const idx = Math.floor((relX / (rect.width - padL - padR)) * rows.length);
+      if (idx >= 0 && idx < rows.length && idx !== hoveredIndex) {
+        hoveredIndex = idx;
+        render();
+      }
+    }
+
+    chartWrap.addEventListener("mousemove", (e) => handleChartPointer(e.clientX));
+    chartWrap.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+    }, { passive: true });
+    chartWrap.addEventListener("mouseleave", () => {
+      if (hoveredIndex !== null) {
+        hoveredIndex = null;
+        render();
+      }
+    });
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+      selectedDay = "today";
+      hoveredIndex = null;
+      render();
+    });
+
+    document.getElementById("btnTomorrow").addEventListener("click", () => {
+      selectedDay = "tomorrow";
+      hoveredIndex = null;
+      render();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadPrices);
+    document.getElementById("exportExcelBtn").addEventListener("click", downloadCsv);
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    loadPrices();
+    setInterval(render, 60000);
+  </script>
+</body>
+</html>

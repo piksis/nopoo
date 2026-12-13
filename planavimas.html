@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Pigiausi laikai · Nord Pool LT</title>
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1c2d4a" />
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --pill-bg: #e9edf3;
+      --pill-active: #ffffff;
+      --text: #16233b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --line: #1c2d4a;
+      --good: #10a37f;
+      --good-bg: rgba(16, 163, 127, 0.11);
+      --high: #d9534f;
+      --high-bg: rgba(217, 83, 79, 0.10);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --pill-bg: #162033;
+        --pill-active: #28354d;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --line: #7dd3fc;
+        --good: #2dd4bf;
+        --good-bg: rgba(45, 212, 191, 0.13);
+        --high: #f87171;
+        --high-bg: rgba(248, 113, 113, 0.13);
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+        --code-bg: #020617;
+        --code-text: #f1f5f9;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 18px 14px 48px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 820px) {
+      body { padding: 28px 24px 56px; }
+      .grid-two {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+        gap: 24px;
+        align-items: start;
+      }
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--pill-bg);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 999px;
+      transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+
+    .mode-tab:hover { color: var(--text); }
+
+    .mode-tab.active {
+      background: var(--pill-active);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--pill-bg);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+
+    .segmented button.active {
+      background: var(--pill-active);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .appliance-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .appliance-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 18px;
+    }
+
+    .appliance-row + .appliance-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .app-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .app-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .app-result {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .app-time {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--good);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-price {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ha-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .ha-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .ha-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .duration-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .dur-btn {
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dur-btn.active {
+      background: var(--line);
+      color: var(--surface);
+      border-color: var(--line);
+    }
+
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { border-color: var(--line); }
+
+    pre.yaml-box {
+      margin: 10px 0 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .empty-msg {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .site-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body data-page="planavimas">
+  <div class="app">
+    <nav class="mode-tabs" aria-label="Puslapio skiltys">
+      <a class="mode-tab" href="./index.html">Šiuo metu</a>
+      <a class="mode-tab" href="./istorija.html">Kainų istorija</a>
+      <a class="mode-tab active" href="./planavimas.html" aria-current="page">Pigiausi laikai</a>
+    </nav>
+
+    <div class="controls-bar">
+      <div class="segmented" role="tablist">
+        <button id="btnScopeToday" type="button" class="active">Šiandien</button>
+        <button id="btnScopeTomorrow" type="button">Rytoj</button>
+        <button id="btnScopeNext24" type="button">Artimiausios 24 val.</button>
+      </div>
+
+      <label class="toggle-label">
+        <input id="onlyFutureChk" type="checkbox" checked />
+        <span>Tik dar neatėję laikai</span>
+      </label>
+    </div>
+
+    <div class="grid-two">
+      <div>
+        <h2 class="section-title">Rekomenduojami langai prietaisams</h2>
+        <div class="appliance-card" id="applianceList">
+          <div class="empty-msg">Skaičiuojama...</div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Home Assistant automatizavimas</h2>
+        <div class="ha-card">
+          <div class="ha-header">
+            <h3>YAML konfigūracija</h3>
+            <button id="copyYamlBtn" type="button" class="copy-btn">Kopijuoti YAML</button>
+          </div>
+          <div style="font-size: 0.84rem; color: var(--muted);">
+            Pasirinkite norimą lango trukmę – sugeneruosime <code>binary_sensor</code>, kuris automatiškai įsijungia pigiausiu paros metu (tinka šilumos siurbliui, boileriui ar EV):
+          </div>
+          <div class="duration-pills" id="haDurationPills">
+            <button type="button" class="dur-btn" data-hours="1">1 val.</button>
+            <button type="button" class="dur-btn active" data-hours="2">2 val.</button>
+            <button type="button" class="dur-btn" data-hours="3">3 val.</button>
+            <button type="button" class="dur-btn" data-hours="4">4 val.</button>
+            <button type="button" class="dur-btn" data-hours="6">6 val.</button>
+          </div>
+          <pre class="yaml-box" id="yamlOutput"></pre>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>© <span id="footerYear"></span> piksis · Visos teisės saugomos</span>
+      <span>Duomenų šaltinis: Elering / Nord Pool</span>
+    </footer>
+  </div>
+
+  <script>
+    const TZ = "Europe/Vilnius";
+    const VAT_MULT = 1.21;
+    let rawItems = [];
+    let scope = "today"; // "today" | "tomorrow" | "next24"
+    let haHours = 2;
+
+    const APPLIANCES = [
+      { name: "Skalbyklė", desc: "Trumpas arba standartinis skalbimas (1,5 val.)", quarters: 6 },
+      { name: "Indaplovė", desc: "Pilnas plovimo ciklas (2 val.)", quarters: 8 },
+      { name: "Vandens šildytuvas (boileris)", desc: "Vandens pašildymas (3 val.)", quarters: 12 },
+      { name: "Šilumos siurblys", desc: "Akumuliacinės talpos ar grindų šildymas (4 val.)", quarters: 16 },
+      { name: "Elektromobilis (EV)", desc: "Ilgesnis įkrovimo langas (6 val.)", quarters: 24 }
+    ];
+
+    function formatComma(num) {
+      return num.toFixed(2).replace(".", ",");
+    }
+
+    function getLtDateKey(unixSec) {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date(unixSec * 1000));
+    }
+
+    function getLtParts(unixSec) {
+      const parts = new Intl.DateTimeFormat("lt-LT", {
+        timeZone: TZ,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(new Date(unixSec * 1000));
+      return {
+        hh: parts.find((p) => p.type === "hour")?.value || "00",
+        mm: parts.find((p) => p.type === "minute")?.value || "00"
+      };
+    }
+
+    function formatTime(unixSec) {
+      const p = getLtParts(unixSec);
+      return `${p.hh}:${p.mm}`;
+    }
+
+    function isTomorrowPublished(rows) {
+      if (rows.length < 92) return false;
+      const nowHour = Number(getLtParts(Math.floor(Date.now() / 1000)).hh);
+      if (nowHour < 13) return false;
+      return rows.some((r) => Math.abs(r.ctKwh) > 0.0001);
+    }
+
+    function findCheapestWindow(rows, quartersCount) {
+      if (!rows || rows.length < quartersCount) return null;
+      let bestStart = 0;
+      let bestSum = 0;
+      for (let i = 0; i < quartersCount; i++) bestSum += rows[i].ctKwh;
+
+      let running = bestSum;
+      for (let i = 1; i <= rows.length - quartersCount; i++) {
+        running = running - rows[i - 1].ctKwh + rows[i + quartersCount - 1].ctKwh;
+        if (running < bestSum) {
+          bestSum = running;
+          bestStart = i;
+        }
+      }
+      const startTs = rows[bestStart].timestamp;
+      const endTs = rows[bestStart + quartersCount - 1].timestamp + 900;
+      return {
+        startTs,
+        endTs,
+        avgCtKwh: bestSum / quartersCount,
+        dayKey: rows[bestStart].dayKey
+      };
+    }
+
+    function buildHomeAssistantYaml(hours) {
+      const intervals = hours * 4;
+      const jsonUrl = new URL("./prices.json", window.location.href).href;
+      return `# Įklijuokite į Home Assistant configuration.yaml
+rest:
+  - resource: "${jsonUrl}"
+    scan_interval: 900
+    sensor:
+      - name: "Nord Pool LT kainos"
+        unique_id: nordpool_lt_prices_raw
+        value_template: "{{ now().strftime('%H:%M') }}"
+        json_attributes_path: "$.data"
+        json_attributes:
+          - lt
+
+template:
+  - binary_sensor:
+      - name: "Pigiausias ${hours} val. elektros langas"
+        unique_id: nordpool_lt_cheapest_${hours}h
+        icon: mdi:flash-auto
+        state: >
+          {% set prices = state_attr('sensor.nord_pool_lt_kainos', 'lt') %}
+          {% if prices %}
+            {% set now_ts = as_timestamp(now()) | int %}
+            {% set today_start = as_timestamp(today_at('00:00')) | int %}
+            {% set day_prices = prices | selectattr('timestamp', '>=', today_start)
+                                       | selectattr('timestamp', '<', today_start + 86400)
+                                       | sort(attribute='timestamp') | list %}
+            {% set n = ${intervals} %}
+            {% if day_prices | length >= n %}
+              {% set ns = namespace(best_sum=999999, best_start=0) %}
+              {% for i in range(0, (day_prices | length) - n + 1) %}
+                {% set s = day_prices[i:i+n] | map(attribute='price') | sum %}
+                {% if s < ns.best_sum %}
+                  {% set ns.best_sum = s %}
+                  {% set ns.best_start = day_prices[i].timestamp %}
+                {% endif %}
+              {% endfor %}
+              {{ now_ts >= ns.best_start and now_ts < (ns.best_start + n * 900) }}
+            {% else %}
+              false
+            {% endif %}
+          {% else %}
+            false
+          {% endif %}`;
+    }
+
+    async function loadPrices() {
+      const res = await fetch(`./prices.json?t=${Date.now()}`, { cache: "no-store" });
+      const json = await res.json();
+      const ltData = Array.isArray(json?.data?.lt) ? json.data.lt : [];
+      rawItems = ltData
+        .filter((it) => it && it.price !== null && it.price !== undefined && it.price !== "")
+        .map((it) => {
+          const ts = Number(it.timestamp);
+          return {
+            timestamp: ts,
+            ctKwh: (Number(it.price) / 10) * VAT_MULT,
+            dayKey: getLtDateKey(ts)
+          };
+        })
+        .filter((it) => Number.isFinite(it.timestamp) && Number.isFinite(it.ctKwh))
+        .sort((a, b) => a.timestamp - b.timestamp);
+      render();
+    }
+
+    function render() {
+      document.getElementById("btnScopeToday").classList.toggle("active", scope === "today");
+      document.getElementById("btnScopeTomorrow").classList.toggle("active", scope === "tomorrow");
+      document.getElementById("btnScopeNext24").classList.toggle("active", scope === "next24");
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const todayKey = getLtDateKey(nowSec);
+      const [y, m, d] = todayKey.split("-").map(Number);
+      const tomorrowKey = getLtDateKey(Math.floor(Date.UTC(y, m - 1, d + 1, 12, 0, 0) / 1000));
+      const onlyFuture = document.getElementById("onlyFutureChk").checked;
+
+      const todayRows = rawItems.filter((r) => r.dayKey === todayKey);
+      const rawTomorrowRows = rawItems.filter((r) => r.dayKey === tomorrowKey);
+      const tomorrowRows = isTomorrowPublished(rawTomorrowRows) ? rawTomorrowRows : [];
+
+      let candidateRows = [];
+      if (scope === "today") {
+        candidateRows = todayRows;
+      } else if (scope === "tomorrow") {
+        candidateRows = tomorrowRows;
+      } else {
+        candidateRows = [...todayRows, ...tomorrowRows].filter(
+          (r) => r.timestamp >= nowSec - 900 && r.timestamp <= nowSec + 86400
+        );
+      }
+
+      if (onlyFuture && scope !== "tomorrow") {
+        candidateRows = candidateRows.filter((r) => r.timestamp + 900 > nowSec);
+      }
+
+      const listEl = document.getElementById("applianceList");
+      if (!candidateRows.length) {
+        listEl.innerHTML = `<div class="empty-msg">${
+          scope === "tomorrow"
+            ? "Rytojaus kainos dar nepaskelbtos (dažniausiai atsiranda apie 15:00)."
+            : "Šiam pasirinkimui likusių intervalų nepakanka."
+        }</div>`;
+      } else {
+        const periodAvg = candidateRows.reduce((a, b) => a + b.ctKwh, 0) / candidateRows.length;
+        listEl.innerHTML = APPLIANCES.map((app) => {
+          const win = findCheapestWindow(candidateRows, app.quarters);
+          if (!win) {
+            return `
+              <div class="appliance-row">
+                <div>
+                  <div class="app-name">${app.name}</div>
+                  <div class="app-desc">${app.desc}</div>
+                </div>
+                <div class="app-result"><span class="app-price">Nepakanka laiko</span></div>
+              </div>`;
+          }
+          const diffPct = periodAvg > 0 ? Math.round(((periodAvg - win.avgCtKwh) / periodAvg) * 100) : 0;
+          const dayTag = scope === "next24" && win.dayKey === tomorrowKey ? " (rytoj)" : "";
+          return `
+            <div class="appliance-row">
+              <div>
+                <div class="app-name">${app.name}</div>
+                <div class="app-desc">${app.desc}</div>
+              </div>
+              <div class="app-result">
+                <div class="app-time">${formatTime(win.startTs)} – ${formatTime(win.endTs)}${dayTag}</div>
+                <div class="app-price">vid. ${formatComma(win.avgCtKwh)} ct/kWh${diffPct > 0 ? ` (−${diffPct}%)` : ""}</div>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      document.getElementById("yamlOutput").textContent = buildHomeAssistantYaml(haHours);
+    }
+
+    document.getElementById("btnScopeToday").addEventListener("click", () => { scope = "today"; render(); });
+    document.getElementById("btnScopeTomorrow").addEventListener("click", () => { scope = "tomorrow"; render(); });
+    document.getElementById("btnScopeNext24").addEventListener("click", () => { scope = "next24"; render(); });
+    document.getElementById("onlyFutureChk").addEventListener("change", render);
+
+    document.querySelectorAll("#haDurationPills .dur-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#haDurationPills .dur-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        haHours = Number(btn.dataset.hours);
+        render();
+      });
+    });
+
+    document.getElementById("copyYamlBtn").addEventListener("click", async () => {
+      const text = document.getElementById("yamlOutput").textContent;
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copyYamlBtn");
+      btn.textContent = "Nukopijuota ✓";
+      setTimeout(() => (btn.textContent = "Kopijuoti YAML"), 2000);
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    loadPrices();
+  </script>
+</body>
+</html>
