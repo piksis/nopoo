@@ -27,7 +27,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Vilnius")
-API = "https://dashboard.elering.ee/api/nord-pool/price"
+API = "https://dashboard.elering.ee/api/nps/price"
 AREA = "lt"
 HISTORY_START = date(2021, 1, 1)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
