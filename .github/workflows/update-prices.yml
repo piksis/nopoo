@@ -1,0 +1,51 @@
+name: Atnaujinti Nord Pool kainas
+
+on:
+  schedule:
+    - cron: "*/10 10-14 * * *"
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Perkrauti visą istoriją nuo 2021-01-01"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Atnaujinti duomenis
+        run: |
+          if [ "${{ inputs.backfill }}" = "true" ]; then
+            python scripts/update_prices.py --backfill
+          else
+            python scripts/update_prices.py
+          fi
+
+      - name: Išsaugoti pakeitimus
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json data/history
+          if git diff --cached --quiet; then
+            echo "Pakeitimų nėra"
+          else
+            git commit -m "Atnaujintos kainos $(date -u +'%Y-%m-%d %H:%M') UTC"
+            git pull --rebase
+            git push
+          fi
