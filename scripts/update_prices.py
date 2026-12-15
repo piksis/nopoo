@@ -139,6 +139,13 @@ def write_prices_json(cache, today):
             if window_start <= ts < window_end:
                 items.append((ts, p))
     items.sort()
+
+    # Rytojaus para turi būti pilna (92–100 intervalų); nepilnos nerodome
+    tomorrow_start = local_midnight(today + timedelta(days=1)).timestamp()
+    tomorrow_items = [it for it in items if it[0] >= tomorrow_start]
+    if tomorrow_items and len(tomorrow_items) < 92:
+        print(f"DĖMESIO: rytojaus kainų tik {len(tomorrow_items)} – praleidžiu, kol bus pilnos")
+        items = [it for it in items if it[0] < tomorrow_start]
     new_data = [{"timestamp": ts, "price": p} for ts, p in items]
 
     if os.path.exists(PRICES_JSON):
